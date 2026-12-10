@@ -1,0 +1,185 @@
+using System;
+
+class Codigo
+{
+   static void Main()
+   {
+      float[,] Semana = new float[5, 6];
+      float[] DiaMaiorVoltagem = new float[5], Armazenamento = new float[6];
+      int[] QuantidadePicosPorDia = new int[5];
+
+      float MaiorVoltagem = 0, MenorVoltagem = 0, MediaVoltagem = 0;
+      int DiasComPicos = 0, IndiceDiaMaiorPico = 0;
+
+      string[] DiaDaSemana = { "Segunda", "Terça", "Quarta", "Quinta", "Sexta" };
+      string Opcao = "S";
+
+      do
+      {
+         DiasComPicos = 0;
+         IndiceDiaMaiorPico = 0;
+
+         Leitura(Semana);
+         Processamento(Semana, ref MaiorVoltagem, ref MenorVoltagem, ref MediaVoltagem, ref DiaMaiorVoltagem, ref QuantidadePicosPorDia, ref DiasComPicos);
+
+         for (int Dia = 0; Dia < Semana.GetLength(0); Dia++)
+         {
+            if(QuantidadePicosPorDia[Dia] > QuantidadePicosPorDia[IndiceDiaMaiorPico])
+            {
+               IndiceDiaMaiorPico = Dia;
+            }
+         }
+
+         Armazenamento[0] = MediaVoltagem / (Semana.GetLength(0) * Semana.GetLength(1));
+         Armazenamento[1] = MaiorVoltagem;
+         Armazenamento[2] = MenorVoltagem;
+         Armazenamento[3] = Armazenamento[1] - Armazenamento[2];
+         Armazenamento[4] = DiasComPicos;
+         Armazenamento[5] = IndiceDiaMaiorPico;
+
+         RelatorioFinal(Semana, Armazenamento, DiaMaiorVoltagem, DiaDaSemana);
+
+         Console.WriteLine("\nDeseja realizar um novo levantamento para outra semana? (S/N) ");
+         Opcao = Console.ReadLine().ToUpper();
+
+         while (Opcao != "S" && Opcao != "N")
+         {
+            Console.WriteLine("\nOpcao invalida\nDeseja realizar um novo levantamento para outra semana? (S/N) ");
+            Opcao = Console.ReadLine().ToUpper();
+         }
+
+      }
+      while(Opcao.ToUpper() == "S");
+         
+   }
+   static void Leitura(float[,] Semana)
+   {
+      float Voltagem = 0;
+
+      Console.WriteLine("\n======= Programa de medicoes de energia eletrica =======\n");
+
+      for (int Dia = 0; Dia < Semana.GetLength(0); Dia++)
+      {
+         
+         switch(Dia)
+         {
+            case 0:
+               Console.WriteLine("\n Segunda: \n");
+               break;
+
+            case 1:
+               Console.WriteLine("\n Terca: \n");
+               break;
+
+            case 2:
+               Console.WriteLine("\n Quarta: \n");
+               break;
+
+            case 3:
+               Console.WriteLine("\n Quinta: \n");
+               break;
+
+            case 4:
+               Console.WriteLine("\n Sexta: \n");
+               break;
+               
+            default:
+               break;
+         }
+
+         for (int Medicao = 0; Medicao < Semana.GetLength(1); Medicao++)
+         {
+            Console.WriteLine("\nDigite a Voltagem (min: 180v):  ");
+            Voltagem = float.Parse(Console.ReadLine());
+
+            while(Voltagem < 180)
+            {
+               Console.WriteLine("\n==ERRO==\nMotivo: Voltagem abaixo de 180v\n\nDigite a Voltagem (min 180v): ");
+               Voltagem = float.Parse(Console.ReadLine());
+            }
+
+            Semana[Dia, Medicao] = Voltagem;
+         }
+      }
+   }
+
+   static void Processamento(float[,] Semana, ref float MaiorVoltagem, ref float MenorVoltagem, ref float MediaVoltagem, ref float[] DiaMaiorVoltagem, ref int[] QuantidadePicosPorDia, ref int DiasComPicos)
+   {
+      bool DiaComPico;
+
+      MaiorVoltagem = Semana[0, 0];
+      MenorVoltagem = Semana[0, 0];
+      MediaVoltagem = 0;
+
+      for (int Dia = 0; Dia < Semana.GetLength(0); Dia++)
+      {
+         QuantidadePicosPorDia[Dia] = 0;
+         DiaComPico = false;
+         DiaMaiorVoltagem[Dia] = 0;
+
+         for(int Medicao = 0; Medicao < Semana.GetLength(1); Medicao++)
+         {
+            MediaVoltagem += Semana[Dia, Medicao];
+
+            if (Semana[Dia, Medicao] > MaiorVoltagem)
+            {
+               MaiorVoltagem = Semana[Dia, Medicao];
+            }
+
+            if (Semana[Dia, Medicao] < MenorVoltagem)
+            {
+               MenorVoltagem = Semana[Dia, Medicao];
+            }
+
+            if (Semana[Dia, Medicao] > 220)
+            {
+               QuantidadePicosPorDia[Dia]++;
+               DiaComPico = true;
+            }
+
+            if (Semana[Dia, Medicao] > DiaMaiorVoltagem[Dia])
+            {
+               DiaMaiorVoltagem[Dia] = Semana[Dia, Medicao];
+            }
+         }
+
+         if(DiaComPico)
+         {
+            DiasComPicos++;
+         }
+      }
+   }
+
+   static void RelatorioFinal(float[,] Semana, float[] Armazenamento, float[] DiaMaiorVoltagem, string[] DiaDaSemana)
+   {
+      Console.WriteLine("\n=== MATRIZ DAS MEDICOES ===\n");
+
+      for (int Dia = 0; Dia < Semana.GetLength(0); Dia++)
+      {
+         Console.WriteLine($"{DiaDaSemana[Dia], 8:F2}");
+
+         for (int Medicao = 0; Medicao < Semana.GetLength(1); Medicao++)
+         {
+            Console.Write($"{Semana[Dia, Medicao],8:F2}");
+         }
+         Console.WriteLine();
+      }
+
+      Console.WriteLine("\n=== VETOR DE RESULTADOS ===\n");
+
+      Console.WriteLine($"Posicao 0 - Media de todas as voltagens lidas: {Armazenamento[0]:F2}");
+      Console.WriteLine($"Posicao 1 - Maior voltagem lida: {Armazenamento[1]:F2}");
+      Console.WriteLine($"Posicao 2 - Menor voltagem lida: {Armazenamento[2]:F2}");
+      Console.WriteLine($"Posicao 3 - Diferen�a entre maior e menor: {Armazenamento[3]:F2}");
+      Console.WriteLine($"Posicao 4 - Dias com voltagem maior que 220v: {(int)Armazenamento[4]}");
+      Console.WriteLine($"Posicao 5 - Dia com mais picos: {DiaDaSemana[(int)Armazenamento[5]]}");
+
+      Console.WriteLine("\n=== MAIORES MEDICOES DE CADA DIA ===\n");
+
+      for (int Dia = 0; Dia < Semana.GetLength(0); Dia++)
+      {
+         Console.WriteLine($"{DiaDaSemana[Dia]}: {DiaMaiorVoltagem[Dia]:F2}");
+      }
+      
+   }
+}
